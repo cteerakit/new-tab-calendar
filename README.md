@@ -1,20 +1,25 @@
-# New Tab Calendar (Chrome Extension, MV3)
+# New Tab Calendar
 
-A Chrome extension that replaces the new tab page with:
+A Chrome extension that replaces the new tab page with the time, the date, and your upcoming Google Calendar events.
 
-- Current time and date
-- Upcoming events from one or more selected Google Calendars
-- Configurable event sync window (next 7, 14, or 30 days)
-- Google sign-in, refresh, and sign-out actions
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/new-tab-calendar/anpfninbojfdndpakcljmlepdlmgmpdk) · [Privacy policy](https://cteerakit.github.io/new-tab-calendar/privacy.html) · [Sponsor](https://github.com/sponsors/cteerakit)
 
 ## Features
 
-- Manifest V3 compliant
-- Uses `chrome.identity.getAuthToken` for OAuth 2.0 (Chrome-managed token exchange and refresh)
-- Uses Google Calendar API `calendarList.list` and `events.list`
-- React, Tailwind CSS, and [shadcn/ui](https://ui.shadcn.com) (Base UI), built with [WXT](https://wxt.dev)
+- Today's and upcoming events, grouped by day, from the Google Calendars you choose
+- Events for the next 7, 14, or 30 days
+- Links to join Google Meet, open a location in Google Maps, or open the event in Google Calendar
+- 12-hour or 24-hour time, several date formats, and options to hide the time or date
+- System, light, and dark themes
+- Read-only calendar access, with settings and cached events stored in your browser
 
-## Files
+The time and date work without signing in.
+
+## Development
+
+Built with [WXT](https://wxt.dev) (Manifest V3), React, Tailwind CSS, and [shadcn/ui](https://ui.shadcn.com) (Base UI). Sign-in uses `chrome.identity.getAuthToken`, and events come from the Google Calendar API.
+
+### Files
 
 - `wxt.config.js`: manifest settings, permissions, and the Chrome OAuth client ID
 - `entrypoints/newtab/`: new tab page (`index.html`, `style.css`, `main.tsx`, `App.tsx`)
@@ -27,11 +32,12 @@ A Chrome extension that replaces the new tab page with:
 - `components.json`: shadcn/ui settings
 - `lib/toolbar-icon.ts`: switches the toolbar icon with the browser's light/dark theme
 - `public/theme-init.js`: applies the theme before the first paint
-- `public/icons/`: favicon (adapts to light/dark), toolbar icon variants, and neutral manifest icons
+- `public/icons/`: transparent favicon and toolbar icons (black on light, white on dark), and white-background manifest icons for the store and extensions page
+- `icons/`: icon sources and 512px exports, transparent or with a white background (not shipped)
 
 The extension version comes from `package.json`.
 
-## Commands
+### Commands
 
 Requires Node 22 or later and the [Infisical CLI](https://infisical.com/docs/cli/overview), 0.43.145 or later. Run `infisical login` once before using the scripts.
 
@@ -102,12 +108,14 @@ Ensure `CHROME_OAUTH_CLIENT_ID` in [`wxt.config.js`](wxt.config.js) matches your
 
 - `identity`: Google OAuth sign-in flow
 - `storage`: Settings and cached events (Google tokens are cached by Chrome for the `identity` API)
-- `https://www.googleapis.com/*`: Calendar API calls
+- `https://www.googleapis.com/*`: Calendar API calls, and your Google profile for the feedback form
 
 ## Notes
 
-- The extension requests only:
-  - `https://www.googleapis.com/auth/calendar.readonly`
+- The extension requests these Google OAuth scopes:
+  - `https://www.googleapis.com/auth/calendar.readonly`: list calendars and read events
+  - `https://www.googleapis.com/auth/userinfo.profile` and `https://www.googleapis.com/auth/userinfo.email`: prefill the feedback form with your name and email
+- The feedback form is hosted by [Shipped](https://shipped.tools) and loads only when you open it. If you are signed in, it receives your name and email.
 - Google access tokens are held in Chrome’s identity cache; sign-out revokes and clears that cache.
 - Token refresh is handled by Chrome when you call `getAuthToken` with `interactive: false`.
 - Use the settings button at the bottom right to pick a theme (system by default, light, or dark) and, when signed in, choose which calendars sync.

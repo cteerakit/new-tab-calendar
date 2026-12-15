@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
   <style>
-    :root { color: #334155; }
-    @media (prefers-color-scheme: dark) { :root { color: #e2e8f0; } }
+    :root { color: #000; }
+    @media (prefers-color-scheme: dark) { :root { color: #fff; } }
   </style>
   <rect x="1.5" y="2.5" width="13" height="12" rx="1.5" fill="none" stroke="currentColor"/>
   <path fill="currentColor" d="M2 5h12v1H2zM4 1h1v3H4zM11 1h1v3h-1zM4 8h2v1H4zM7 8h2v1H7zM10 8h2v1h-2zM4 11h2v1H4zM7 11h2v1H7zM10 11h2v1h-2z"/>

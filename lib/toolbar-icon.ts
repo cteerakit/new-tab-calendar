@@ -2,7 +2,7 @@ const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
 function updateToolbarIcon() {
   const variant = darkScheme.matches ? "dark" : "light";
-  // Missing in Firefox MV2 builds, which keep the neutral manifest icon.
+  // Missing in Firefox MV2 builds, which keep the white-background manifest icon.
   void chrome.action?.setIcon({
     path: {
       16: `/icons/icon16-${variant}.png`,
