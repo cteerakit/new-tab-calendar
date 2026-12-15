@@ -1,6 +1,6 @@
 # New Tab Calendar (Chrome Extension, MV3)
 
-A minimal-dependency Chrome extension that replaces the new tab page with:
+A Chrome extension that replaces the new tab page with:
 
 - Current time and date
 - Upcoming events from one or more selected Google Calendars
@@ -12,15 +12,22 @@ A minimal-dependency Chrome extension that replaces the new tab page with:
 - Manifest V3 compliant
 - Uses `chrome.identity.getAuthToken` for OAuth 2.0 (Chrome-managed token exchange and refresh)
 - Uses Google Calendar API `calendarList.list` and `events.list`
-- Plain HTML/CSS/JavaScript, built with [WXT](https://wxt.dev)
+- React, Tailwind CSS, and [shadcn/ui](https://ui.shadcn.com) (Base UI), built with [WXT](https://wxt.dev)
 
 ## Files
 
 - `wxt.config.js`: manifest settings, permissions, and the Chrome OAuth client ID
-- `entrypoints/newtab/`: new tab page (`index.html`, `style.css`, `main.js`)
+- `entrypoints/newtab/`: new tab page (`index.html`, `style.css`, `main.tsx`, `App.tsx`)
+- `components/`: page components; `components/ui/` holds the shadcn/ui ones
+- `hooks/`: calendar loading, theme, and display settings state
 - `lib/auth.js`: OAuth flow
 - `lib/calendar.js`: Google Calendar API requests (list calendars + fetch events)
-- `public/icons/`: extension icons
+- `lib/display.ts`: time and date formats
+- `lib/events.ts`, `lib/storage.ts`: event formatting, saved settings, and the events cache
+- `components.json`: shadcn/ui settings
+- `lib/toolbar-icon.ts`: switches the toolbar icon with the browser's light/dark theme
+- `public/theme-init.js`: applies the theme before the first paint
+- `public/icons/`: favicon (adapts to light/dark), toolbar icon variants, and neutral manifest icons
 
 The extension version comes from `package.json`.
 
@@ -34,6 +41,9 @@ Requires Node 22 or later and the [Infisical CLI](https://infisical.com/docs/cli
 - `npm run dev`: dev server with hot reload, output in `.output/chrome-mv3-dev`
 - `npm run build`: production build in `.output/chrome-mv3`
 - `npm run zip`: Chrome Web Store package in `.output/`
+- `npm run typecheck`: check TypeScript types
+
+The shadcn CLI only recognizes projects with a Vite config file, which WXT does not use. To run `npx shadcn@latest add <component>`, create a temporary `vite.config.ts` containing `export default {};`, then delete it.
 
 Add `-- -b edge` or `-- -b firefox` to target another browser. Those builds are work in progress: Google sign-in only works in Chrome so far.
 
@@ -58,7 +68,13 @@ The OAuth client’s **Item ID** in Google Cloud must match `chrome.runtime.id` 
 
 If you previously added a manifest `key` from another machine or an old package, it can imply a **different** extension ID than the live listing. That mismatch breaks `chrome.identity.getAuthToken` (often reported as OAuth failures). This repo omits `key` so store updates stay aligned with the listing.
 
-**Local development:** `Load unpacked` without `key` usually gives an ID that is **not** `anpfninbojfdndpakcljmlepdlmgmpdk`, so sign-in with the production OAuth client will fail. Test sign-in with the **Web Store–installed** build, or create a separate **Chrome extension** OAuth client for your dev extension ID.
+**Local development:** `Load unpacked` without `key` usually gives an ID that is **not** `anpfninbojfdndpakcljmlepdlmgmpdk`, so sign-in with the production OAuth client will fail. Test sign-in with the **Web Store–installed** build, or set up a dev client:
+
+1. Run `npm run dev` and copy the extension ID from `chrome://extensions`. The ID depends on the folder path, so it changes if you move the project.
+2. In Google Cloud, create another **Chrome extension** OAuth client with that ID.
+3. Save its client ID as `DEV_CHROME_OAUTH_CLIENT_ID` in the Infisical `dev` environment, or in a `.env.development.local` file (ignored by Git) if you run `npx wxt` without Infisical. Then restart the dev server.
+
+Only the dev server uses this value. `build` and `zip` always use `CHROME_OAUTH_CLIENT_ID`.
 
 ### Before Chrome Web Store upload
 
@@ -94,5 +110,6 @@ Ensure `CHROME_OAUTH_CLIENT_ID` in [`wxt.config.js`](wxt.config.js) matches your
   - `https://www.googleapis.com/auth/calendar.readonly`
 - Google access tokens are held in Chrome’s identity cache; sign-out revokes and clears that cache.
 - Token refresh is handled by Chrome when you call `getAuthToken` with `interactive: false`.
-- Use the settings button in the events header to choose which calendars sync.
-- Use the same settings panel to set how far ahead events are synced (7/14/30 days).
+- Use the settings button at the bottom right to pick a theme (system by default, light, or dark) and, when signed in, choose which calendars sync.
+- Use the same settings drawer to show or hide the time, date, and AM/PM, and to pick the time (12/24-hour) and date formats. The time format also applies to event times.
+- Use the same settings drawer to set how far ahead events are synced (7/14/30 days).
