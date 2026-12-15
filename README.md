@@ -2,7 +2,7 @@
 
 A Chrome extension that replaces the new tab page with the time, the date, and your upcoming Google Calendar events.
 
-[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/new-tab-calendar/anpfninbojfdndpakcljmlepdlmgmpdk) · [Privacy policy](https://cteerakit.github.io/new-tab-calendar/privacy.html) · [Sponsor](https://github.com/sponsors/cteerakit)
+[Website](https://new-tab-calendar.teerakit.com) · [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/new-tab-calendar/anpfninbojfdndpakcljmlepdlmgmpdk) · [Privacy policy](https://new-tab-calendar.teerakit.com/privacy.html) · [Sponsor](https://github.com/sponsors/cteerakit)
 
 ## Features
 
@@ -34,6 +34,7 @@ Built with [WXT](https://wxt.dev) (Manifest V3), React, Tailwind CSS, and [shadc
 - `public/theme-init.js`: applies the theme before the first paint
 - `public/icons/`: transparent favicon and toolbar icons (black on light, white on dark), and white-background manifest icons for the store and extensions page
 - `icons/`: icon sources and 512px exports, transparent or with a white background (not shipped)
+- `docs/`: GitHub Pages site (`index.html`, `privacy.html`, `404.html`, `style.css`, `CNAME`)
 
 The extension version comes from `package.json`.
 
