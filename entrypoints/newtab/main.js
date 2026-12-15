@@ -3,8 +3,8 @@ import {
   recoverSessionAfterUnauthorized,
   signInWithGoogle,
   signOut
-} from "./auth.js";
-import { fetchCalendars, fetchUpcomingEventsForCalendars } from "./calendar.js";
+} from "../../lib/auth.js";
+import { fetchCalendars, fetchUpcomingEventsForCalendars } from "../../lib/calendar.js";
 
 const timeEl = document.getElementById("time");
 const dateEl = document.getElementById("date");

@@ -12,17 +12,30 @@ A minimal-dependency Chrome extension that replaces the new tab page with:
 - Manifest V3 compliant
 - Uses `chrome.identity.getAuthToken` for OAuth 2.0 (Chrome-managed token exchange and refresh)
 - Uses Google Calendar API `calendarList.list` and `events.list`
-- No framework/build step (plain HTML/CSS/JavaScript)
+- Plain HTML/CSS/JavaScript, built with [WXT](https://wxt.dev)
 
 ## Files
 
-- `manifest.json`: MV3 configuration and permissions
-- `newtab.html`: New tab page layout
-- `styles.css`: UI styling
-- `newtab.js`: UI logic, clock, and event rendering
-- `auth.js`: OAuth flow and token storage
-- `calendar.js`: Google Calendar API requests (list calendars + fetch events)
-- `config.js` / `config.example.js`: optional local settings (OAuth client ID lives in `manifest.json`)
+- `wxt.config.js`: manifest settings, permissions, and the Chrome OAuth client ID
+- `entrypoints/newtab/`: new tab page (`index.html`, `style.css`, `main.js`)
+- `lib/auth.js`: OAuth flow
+- `lib/calendar.js`: Google Calendar API requests (list calendars + fetch events)
+- `public/icons/`: extension icons
+
+The extension version comes from `package.json`.
+
+## Commands
+
+Requires Node 22 or later and the [Infisical CLI](https://infisical.com/docs/cli/overview), 0.43.145 or later. Run `infisical login` once before using the scripts.
+
+`dev` runs with the Infisical `dev` environment; `build` and `zip` use `prod`. The project is set in `.infisical.yaml`. With a machine identity token (`INFISICAL_TOKEN`), also set `INFISICAL_PROJECT_ID`. To skip Infisical, run WXT directly, e.g. `npx wxt build`.
+
+- `npm install`: install dependencies
+- `npm run dev`: dev server with hot reload, output in `.output/chrome-mv3-dev`
+- `npm run build`: production build in `.output/chrome-mv3`
+- `npm run zip`: Chrome Web Store package in `.output/`
+
+Add `-- -b edge` or `-- -b firefox` to target another browser. Those builds are work in progress: Google sign-in only works in Chrome so far.
 
 ## Setup
 
@@ -33,11 +46,11 @@ A minimal-dependency Chrome extension that replaces the new tab page with:
    - Type must be **Chrome extension** (not “Web application” or “Desktop”). `chrome.identity.getAuthToken` only accepts a Chrome-extension OAuth client for your add-on’s ID.
    - **Extension ID**: On `chrome://extensions` (Developer mode on), copy the **ID** string for this extension and paste it into the credential form. It must match exactly—if you change the unpacked folder or remove the manifest `key`, the ID can change and the old client ID will fail with `bad client id`.
    - Note for Chrome Web Store submissions: the Web Store–signed extension can have a different ID than your local `Load unpacked` install. After you install the *published* (or draft) Web Store version, copy its `chrome://extensions` ID and create/update the OAuth client using that ID.
-5. In [`manifest.json`](manifest.json), set `oauth2.client_id` to the **Chrome extension** client ID Google shows (ends in `.apps.googleusercontent.com`).
+5. In [`wxt.config.js`](wxt.config.js), set `CHROME_OAUTH_CLIENT_ID` to the **Chrome extension** client ID Google shows (ends in `.apps.googleusercontent.com`).
 
 ### Chrome Web Store listing vs `Load unpacked`
 
-For an extension **already on the Chrome Web Store**, Google recommends **not** putting a `key` field in [`manifest.json`](manifest.json). The store keeps a fixed extension ID for your listing.
+For an extension **already on the Chrome Web Store**, Google recommends **not** putting a `key` field in the manifest. The store keeps a fixed extension ID for your listing.
 
 The OAuth client’s **Item ID** in Google Cloud must match `chrome.runtime.id` for the install you are testing. For this product, the Web Store extension ID (and the Item ID on your OAuth client) is:
 
@@ -49,24 +62,24 @@ If you previously added a manifest `key` from another machine or an old package,
 
 ### Before Chrome Web Store upload
 
-Ensure `oauth2.client_id` in [`manifest.json`](manifest.json) matches your Google Cloud **Chrome extension** client. The packaging script refuses to zip if `client_id` still contains the placeholder `YOUR_GOOGLE_OAUTH`.
+Ensure `CHROME_OAUTH_CLIENT_ID` in [`wxt.config.js`](wxt.config.js) matches your Google Cloud **Chrome extension** client, and raise `version` in `package.json`. Then run `npm run zip`.
 
 ### If sign-in says `bad client id`
 
 - You almost certainly used a **Web** (or other) client ID, or a Chrome-extension client tied to a **different** extension ID.
-- Fix: create a **new** OAuth client ID of type **Chrome extension**, enter the current extension ID from `chrome://extensions`, replace `oauth2.client_id` in the manifest with the new value, then reload the extension.
+- Fix: create a **new** OAuth client ID of type **Chrome extension**, enter the current extension ID from `chrome://extensions`, replace `CHROME_OAUTH_CLIENT_ID` in `wxt.config.js` with the new value, then rebuild and reload the extension.
 
 ### If sign-in says `deleted_client`
 
 - The OAuth credential is commonly deleted/disabled in Google Cloud, or it was created for a different extension ID than the one currently installed.
-- Fix: create a NEW OAuth client ID of type **Chrome extension** for the installed extension (use the `chrome://extensions` ID for the Web Store-installed version), update `oauth2.client_id` in `manifest.json`, and re-upload a new store package.
+- Fix: create a NEW OAuth client ID of type **Chrome extension** for the installed extension (use the `chrome://extensions` ID for the Web Store-installed version), update `CHROME_OAUTH_CLIENT_ID` in `wxt.config.js`, and re-upload a new store package.
 
 ## Load extension
 
 1. Open `chrome://extensions`.
 2. Enable **Developer mode**.
 3. Click **Load unpacked**.
-4. Select this folder (`new-tab-calendar`).
+4. Run `npm run build`, then select `.output/chrome-mv3`.
 5. Open a new tab.
 
 ## Permissions used

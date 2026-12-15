@@ -1,0 +1,15 @@
+{
+  "name": "new-tab-calendar",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "infisical run --env=dev -- wxt",
+    "build": "infisical run --env=prod -- wxt build",
+    "zip": "infisical run --env=prod -- wxt zip",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "wxt": "^0.21.5"
+  }
+}

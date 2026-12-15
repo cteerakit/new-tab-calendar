@@ -1,6 +1,3 @@
-# Local OAuth client ID — copy from config.example.js
-config.js
-
 # Environment / secrets
 .env
 .env.*
@@ -17,8 +14,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# JavaScript tooling (if added later)
+# JavaScript tooling
 node_modules/
+.output/
+.wxt/
 
 # Chrome extension packaging — never commit signing keys
 *.pem
